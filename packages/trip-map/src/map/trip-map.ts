@@ -1339,13 +1339,16 @@ export function createTripMap(options: TripMapOptions): TripMap {
 
   if (!token) {
     showFallback(messages.mapNoToken)
-  } else if (places.length === 0) {
-    showFallback(messages.mapNoPlaces)
   } else {
     try {
       mapboxgl.accessToken = token
       const openingTripId = address.getPickedTripId()
-      const view = camera.getOpeningView(openingTripId ? tripsById.get(openingTripId) : undefined)
+      // No places yet: open on China, far enough out to add one anywhere, instead of the
+      // failure shown when the map itself cannot start.
+      const view =
+        places.length > 0
+          ? camera.getOpeningView(openingTripId ? tripsById.get(openingTripId) : undefined)
+          : undefined
       const mapStyle = style.getStyle()
 
       style.markApplied()
@@ -1355,8 +1358,12 @@ export function createTripMap(options: TripMapOptions): TripMap {
       // is, and leans back once loaded.
       map = new mapboxgl.Map({
         // Beside the trip list, on its page.
-        bounds: view.bounds,
-        fitBoundsOptions: { ...view.fitBoundsOptions, pitch: 0 },
+        ...(view
+          ? {
+              bounds: view.bounds,
+              fitBoundsOptions: { ...view.fitBoundsOptions, pitch: 0 },
+            }
+          : { center: [103.8, 35.6], zoom: 3.4 }),
         // Drawn after the trip player's camera and route have moved in the frame.
         animationFrameProvider: mapFrames,
         attributionControl: false,

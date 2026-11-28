@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
-import { test } from 'vite-plus/test'
+import { test as run } from 'vite-plus/test'
 
 import { handle } from '../src/index.ts'
-import { call, get, setUp, snapshot, token } from './setup.mjs'
+import { call, get, hasRecords, setUp, snapshot, token } from './setup.mjs'
+
+const test = hasRecords ? run : run.skip
 
 // The writes, as the recording app commits what it kept on the phone: the originals
 // uploaded first, then everything else as one POST /v1/changes; over the repository's

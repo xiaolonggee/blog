@@ -430,18 +430,26 @@ function resolveMedia(momentUid: string, media: MomentMedia): ResolvedMomentMedi
         ...(poster
           ? { poster: resolveRemoteImage(poster) }
           : video.original && media.width && media.height
-            ? { poster: resolveFrame(video.key, media.width, media.height) }
+            ? framePoster(video.key, media.width, media.height)
             : {}),
       }
     }
   }
 }
 
-/** A kept video's first frame as its poster, the largest size standing in for the whole. */
-function resolveFrame(key: string, width: number, height: number): RemoteImage {
-  const sources = getFrameSources(key, width)
+function framePoster(key: string, width: number, height: number) {
+  const poster = resolveFrame(key, width, height)
+  return poster ? { poster } : {}
+}
 
-  return { height, sources, src: sources.at(-1)!.src, width }
+/** A kept video's first frame as its poster, the largest size standing in for the whole. */
+function resolveFrame(key: string, width: number, height: number): RemoteImage | undefined {
+  const sources = getFrameSources(key, width)
+  const src = sources.at(-1)?.src
+
+  if (!src) return undefined
+
+  return { height, sources, src, width }
 }
 
 /**

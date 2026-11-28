@@ -1,6 +1,45 @@
 import type { PublishedImage } from '@hyoban/data-spec'
 import assetConfig from './data/asset-config.json' with { type: 'json' }
 
+/**
+ * `1` when the image origin resizes with `/cdn-cgi/image` and `/cdn-cgi/media`.
+ * `0` when a build probed the origin and it does not. Unset keeps the resized URLs,
+ * which is what the unit tests and a zone with Images transformations expect.
+ */
+export const IMAGE_TRANSFORMS_VARIABLE = 'HYOBAN_IMAGE_TRANSFORMS'
+
+export function imageTransformsEnabled() {
+  return process.env[IMAGE_TRANSFORMS_VARIABLE] !== '0'
+}
+
+/**
+ * Whether `origin` runs Cloudflare image resizing. A resizer answers a missing object
+ * with `cf-resized` or a redirect (`onerror=redirect`); a zone without the product
+ * returns an ordinary 404 page. A failed request is treated as off so the build can
+ * still use the objects that are there.
+ */
+export async function probeImageTransforms(origin = assetConfig.origin) {
+  const url = `${origin}/cdn-cgi/image/width=1,format=auto,onerror=redirect/__hyoban_transform_probe__`
+  let response: Response | undefined
+
+  try {
+    response = await fetch(url, {
+      method: 'HEAD',
+      redirect: 'manual',
+      signal: AbortSignal.timeout(15_000),
+    })
+  } catch {
+    response = undefined
+  }
+
+  const enabled = Boolean(
+    response &&
+    (response.headers.has('cf-resized') || (response.status >= 300 && response.status < 400)),
+  )
+  process.env[IMAGE_TRANSFORMS_VARIABLE] = enabled ? '1' : '0'
+  return enabled
+}
+
 export function getAssetUrl(key: string) {
   const encodedKey = key
     .split('/')
@@ -35,6 +74,7 @@ export function getFrameSources(key: string, width: number) {
     key,
     width,
     (frameWidth) => `media/mode=frame,time=0s,width=${frameWidth},format=jpg`,
+    true,
   )
 }
 
@@ -43,6 +83,7 @@ export function getFrameSources(key: string, width: number) {
  * smallest variant: resized by Cloudflare Images, or by Media Transformations for a frame.
  */
 export function getThumbnailUrl(src: string, width: number) {
+  if (!imageTransformsEnabled()) return src
   if (src.includes('/cdn-cgi/')) {
     return src.replace(/width=\d+/, `width=${width}`)
   }
@@ -71,7 +112,17 @@ export function getCoverThumbnailUrl(
   )
 }
 
-function getTransformedSources(key: string, ownWidth: number, options: (width: number) => string) {
+function getTransformedSources(
+  key: string,
+  ownWidth: number,
+  options: (width: number) => string,
+  frame = false,
+) {
+  // No resizer: a kept original is the file itself. A video frame has no still to point at.
+  if (!imageTransformsEnabled()) {
+    return frame ? [] : [{ src: getAssetUrl(key), width: ownWidth }]
+  }
+
   const { origin, pathname } = new URL(getAssetUrl(key))
   const widths = new Set([
     ...RESIZED_WIDTHS.filter((width) => width < ownWidth),

@@ -13,6 +13,10 @@ const migrations = new URL('../migrations/', import.meta.url)
 
 export const token = 'test-token'
 
+/** The shell can ship with no Moments yet. Tests of that backup wait until there is one. */
+export const hasRecords =
+  Object.keys(readJson('places.json')).length > 0 && listJsonFiles('moments').length > 0
+
 /** The repository's data/, as the import takes it. */
 export const snapshot = {
   manifest: readJson('manifest.json'),

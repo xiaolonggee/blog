@@ -26,6 +26,7 @@ import { getMapPlaceholderKey } from '@/map-placeholder'
 import {
   getActiveDateKeys,
   getArchiveMonthKeys,
+  getCalendarDateKey,
   getMapMonthKeys,
   getMapYears,
   getMomentPagePath,
@@ -229,6 +230,14 @@ async function loadPageCards(): Promise<Array<{ path: string; card: PageCard }>>
   }
 
   // /calendar/ is the latest month and shares its card (see getPageCardPath's callers).
+  // With no months it is the page itself, open on this month.
+  if (monthKeys.length === 0) {
+    const today = getCalendarDateKey(new Date())
+    cards.push({
+      path: '/calendar/',
+      card: calendarCard(Number(today.slice(0, 4)), Number(today.slice(5, 7))),
+    })
+  }
   for (const key of monthKeys) {
     const { month, year } = parseMonth(key)
     cards.push({

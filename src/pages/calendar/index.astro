@@ -1,16 +1,13 @@
 ---
 import CalendarView from '@/components/CalendarView.astro'
-import { getArchiveMonthKeys, getMoments, getMonthPath } from '@/moments'
+import { getArchiveMonthKeys, getCalendarDateKey, getMoments, getMonthPath } from '@/moments'
 
 const months = getArchiveMonthKeys(await getMoments())
 const latestMonth = months.at(-1)
-
-if (!latestMonth) {
-  return Astro.redirect('/')
-}
-
-const year = Number.parseInt(latestMonth.slice(0, 4), 10)
-const month = Number.parseInt(latestMonth.slice(5, 7), 10)
+// No Moments yet: the calendar still opens, on this month, and is its own address.
+const monthKey = latestMonth ?? getCalendarDateKey(new Date()).slice(0, 7)
+const year = Number.parseInt(monthKey.slice(0, 4), 10)
+const month = Number.parseInt(monthKey.slice(5, 7), 10)
 ---
 
-<CalendarView year={year} month={month} canonicalPath={getMonthPath(latestMonth)} />
+<CalendarView year={year} month={month} canonicalPath={latestMonth ? getMonthPath(latestMonth) : undefined} />

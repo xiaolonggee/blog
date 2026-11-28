@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { test } from 'vite-plus/test'
+import { test as run } from 'vite-plus/test'
 
 import { syncChannel, TelegramError } from '../src/telegram.ts'
-import { call, setUp, snapshot, token } from './setup.mjs'
+import { call, hasRecords, setUp, snapshot, token } from './setup.mjs'
+
+const test = hasRecords ? run : run.skip
 
 // The Telegram channel, brought up to date with the Moments as they publish, change and
 // go, against a bot that keeps the calls it is sent.
@@ -12,7 +14,7 @@ const dockMoment = JSON.parse(readFileSync(new URL('fixtures/dock-moment.json', 
 const photo = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4])
 const owner = { auth: token }
 const link = `https://hyoban.cc/m/${dockMoment.uid.toLowerCase()}/`
-const nanjing = snapshot.places.nanjing.name
+const nanjing = snapshot.places.nanjing?.name ?? ''
 
 /** The repository's data/, with the channel synced up to it as the migration leaves it on deploy. */
 function setUpChannel() {

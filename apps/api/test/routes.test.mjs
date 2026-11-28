@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
-import { test } from 'vite-plus/test'
+import { test as run } from 'vite-plus/test'
 
 import { handle } from '../src/index.ts'
 import { getLegKey } from '@hyoban/trip-map'
 
 import { fillRoutes, FETCHES_PER_RUN } from '../src/routes.ts'
-import { call, get, setUp, snapshot, token } from './setup.mjs'
+import { call, get, hasRecords, setUp, snapshot, token } from './setup.mjs'
+
+const test = hasRecords ? run : run.skip
 
 // The trips' routes: worked out from the trips and Moments in the database the way the
 // routes script worked them out, fetched when missing, and served as the site draws them.

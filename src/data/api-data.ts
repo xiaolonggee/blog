@@ -2,6 +2,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { AstroIntegration } from 'astro'
 import { loadEnv } from 'vite-plus'
+import { probeImageTransforms } from '../asset-url.ts'
 import { DEFAULT_API_URL, fetchSnapshot, writeSnapshot } from './snapshot.ts'
 import { DATA_ROOT_VARIABLE } from './store.ts'
 
@@ -19,6 +20,12 @@ export function apiData(): AstroIntegration {
       'astro:config:setup': async ({ command, config, logger }) => {
         const root = fileURLToPath(config.root)
         const env = loadEnv(command === 'dev' ? 'development' : 'production', root, '')
+        const transforms = await probeImageTransforms()
+        logger.info(
+          transforms
+            ? 'Image origin resizes with Cloudflare Images'
+            : 'Image origin has no Cloudflare Images resizing; kept originals are served as stored',
+        )
         const token = env['MOMENTS_API_TOKEN']
 
         if (!token) {

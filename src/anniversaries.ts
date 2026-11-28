@@ -90,10 +90,13 @@ const lunarMonthNames = [
   '十二月',
 ] as const
 
-export function getCalendarAnniversaries(dateKey: string): CalendarAnniversary[] {
+export function getCalendarAnniversaries(
+  dateKey: string,
+  definitions: readonly AnniversaryDefinition[] = anniversaryDefinitions,
+): CalendarAnniversary[] {
   const year = Number.parseInt(dateKey.slice(0, 4), 10)
 
-  return anniversaryDefinitions.flatMap((definition) => {
+  return definitions.flatMap((definition) => {
     if (
       year < definition.startYear ||
       (definition.endYear !== undefined && year > definition.endYear) ||
