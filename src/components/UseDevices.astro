@@ -17,7 +17,6 @@ import { getAssetUrl, getThumbnailUrl } from '@/asset-url'
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai' }).format(new Date())
 const spans = getDeviceSpans(readDevices(), today)
 const events = getDeviceEvents(spans)
-const empty = spans.length === 0
 
 const firstYear = Number((spans[0]?.start ?? today).slice(0, 4))
 const lastYear = Number(today.slice(0, 4)) + 1
