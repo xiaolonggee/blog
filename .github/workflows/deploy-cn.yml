@@ -1,0 +1,31 @@
+name: Deploy CN
+
+# Publishes the joey-blog Worker. A push only matches deploy-cn. A manual run
+# checks out whichever branch is selected, so the job refuses every other ref
+# and never deploys main.
+on:
+  push:
+    branches: [deploy-cn]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/deploy-cn'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Deploy to joey-blog
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: d155b2ea207551a0cf60e11877e2cc8a
+        run: npx wrangler deploy --name joey-blog
