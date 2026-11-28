@@ -9,6 +9,7 @@ const nav = [
   { href: '/trip/', label: '旅程' },
   // Every year's review, and each year's own under it.
   ...(reviewed ? [{ href: '/life/', label: '回顾', match: /^\/(?:\d{4}|life)\/$/ }] : []),
+  { href: '/resume/', label: '简历' },
   // The search overlay (SearchDialog.astro) over this page, or over home in a new tab.
   { href: '/?q=', label: '搜索' },
 ]

@@ -53,10 +53,10 @@ const life = year === undefined
 const moments = await getMoments()
 const { span: carSpan } = await getCarSummary()
 // Only the years the car's records reach into, from its first day to the latest capture,
-// and a life with a car in it.
-const drove =
-  Boolean(carSpan?.start) &&
-  (life || (carSpan.start.slice(0, 4) <= String(year) && String(year) <= carSpan.end.slice(0, 4)))
+// and a life with a car in it. No span means the shell has no car records yet.
+const drove = carSpan?.start
+  ? life || (carSpan.start.slice(0, 4) <= String(year) && String(year) <= carSpan.end.slice(0, 4))
+  : false
 const regions = cities as FogRegions
 const numberFormat = new Intl.NumberFormat('zh-CN')
 const formatNumber = (value: number) => numberFormat.format(value)
