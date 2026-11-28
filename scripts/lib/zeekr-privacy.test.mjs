@@ -15,6 +15,7 @@ test('every committed source is explicitly redacted and contains only public sta
 })
 
 test('removes identities, access links, vehicle state and unrelated phone pages', () => {
+  if (sources.length === 0) return
   const raw = structuredClone(sources[0])
   raw.car = { location: 'private address', name: 'private name' }
   raw.energy = { battery_percent: 70 }
@@ -42,6 +43,7 @@ test('removes identities, access links, vehicle state and unrelated phone pages'
 })
 
 test('rejects credentials or free-form identity text inserted into statistical fields', () => {
+  if (sources.length === 0) return
   for (const value of [
     'https://example.test/?key=secret',
     '155****1234',
@@ -55,6 +57,7 @@ test('rejects credentials or free-form identity text inserted into statistical f
 })
 
 test('does not accept unredacted files even when their numbers are valid', () => {
+  if (sources.length === 0) return
   const raw = structuredClone(sources[1])
   delete raw.redacted
   assert.throws(() => assertPublicZeekrCapture(raw), /explicitly redacted/)

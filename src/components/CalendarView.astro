@@ -63,8 +63,12 @@ type CalendarDay = {
 const { canonicalPath, month, selectedDate, sharedMoment, year } = Astro.props
 const moments = await getMoments()
 const activeDateKeys = getActiveDateKeys(moments)
-const monthKeys = getArchiveMonthKeys(moments)
+const archiveMonthKeys = getArchiveMonthKeys(moments)
 const monthKey = `${year}-${String(month).padStart(2, '0')}`
+// An empty archive still shows this month. Its picker stays here, since no other month
+// has a page yet.
+const monthKeys = archiveMonthKeys.includes(monthKey) ? archiveMonthKeys : [monthKey]
+const monthHref = (key: string) => (archiveMonthKeys.includes(key) ? getMonthPath(key) : '/calendar/')
 const currentMonthIndex = monthKeys.indexOf(monthKey)
 const previousMonth = currentMonthIndex > 0 ? monthKeys[currentMonthIndex - 1] : undefined
 const nextMonth = currentMonthIndex >= 0 && currentMonthIndex < monthKeys.length - 1
@@ -150,7 +154,7 @@ const pageImage = sharedMoment
   ? MOMENT_OG_IMAGES ? `${getMomentPagePath(sharedMoment)}og.jpg` : undefined
   : (selectedDate && getDayMomentCard(selectedMoments)) ||
     await getPageCardPath(canonicalPath ?? Astro.url.pathname)
-const closePath = getMonthPath(monthKey)
+const closePath = monthHref(monthKey)
 
 function formatCompactDate(dateKey: string) {
   return `${Number.parseInt(dateKey.slice(5, 7), 10)}/${Number.parseInt(dateKey.slice(8, 10), 10)}`
@@ -193,7 +197,7 @@ function getThumbnailImage(media?: ResolvedMomentMedia) {
                       const pickerMonth = Number.parseInt(key.slice(5), 10)
                       return (
                         <a
-                          href={getMonthPath(key)}
+                          href={monthHref(key)}
                           aria-label={`${pickerYear} 年 ${pickerMonth} 月`}
                           aria-current={key === monthKey ? 'date' : undefined}
                           data-calendar-month-link

@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
-import { test } from 'vite-plus/test'
+import { test as run } from 'vite-plus/test'
 
 import { handle } from '../src/index.ts'
-import { get, setUp, snapshot, token } from './setup.mjs'
+import { get, hasRecords, setUp, snapshot, token } from './setup.mjs'
+
+const test = hasRecords ? run : run.skip
 
 // The reads: an import of the repository's data/, and what a client reads afterwards.
 

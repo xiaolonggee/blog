@@ -281,7 +281,7 @@ const image = pageTrip ? `/trip/${pageTrip.id}/og.jpg` : await getPageCardPath(A
     </ol>
 
     <!-- Under the placeholder the picture says the map is coming; the line waits for a slow load. -->
-    <p class="trip-map-loading" data-trip-map-loading hidden={showPlaceholder}>{activeTripData ? '正在加载旅程地图…' : `正在加载 ${locationGroups.length} 个地点的地图…`}</p>
+    <p class="trip-map-loading" data-trip-map-loading hidden={showPlaceholder}>{activeTripData ? '正在加载旅程地图…' : locationGroups.length > 0 ? `正在加载 ${locationGroups.length} 个地点的地图…` : '正在加载地图…'}</p>
 
     <section class="trip-map-fallback" data-trip-map-fallback aria-live="polite" hidden>
       <p class="trip-map-fallback__message" data-trip-map-fallback-message>地图暂时无法加载。</p>
@@ -454,11 +454,11 @@ const image = pageTrip ? `/trip/${pageTrip.id}/og.jpg` : await getPageCardPath(A
     {
       // Every trip beside the map by year, a card with its photos as the app has them:
       // resting on one a while lifts its route, and clicking it opens its sidebar.
-      trips.length > 0 && (
+      (tripList || trips.length > 0) && (
         <aside class="trip-map-side trip-map-trip-list" id="trip-map-trip-list" data-trip-map-trip-list aria-labelledby="trip-map-trip-list-title" hidden={!tripList}>
           <header class="trip-map-side__header">
             <div>
-              <p>{tripTotals}</p>
+              <p>{trips.length > 0 ? tripTotals : '还没有旅程'}</p>
               <h1 id="trip-map-trip-list-title">旅程</h1>
             </div>
             <button class="trip-map-side__close" type="button" data-trip-map-trip-list-close aria-label="关闭旅程列表">
@@ -466,7 +466,7 @@ const image = pageTrip ? `/trip/${pageTrip.id}/og.jpg` : await getPageCardPath(A
             </button>
           </header>
           <div class="trip-map-side__content trip-map-trip-list__content" data-drawer-content>
-            {tripsByYear.map(([year, yearTrips]) => (
+            {trips.length === 0 ? <p class="trip-map-trip-list__empty">记下来的旅程会列在这里。</p> : tripsByYear.map(([year, yearTrips]) => (
               <section aria-labelledby={`trip-map-trip-list-${year}`} data-trip-map-trip-year={year} hidden={!yearTrips.some(isInPeriod) && !(outingsByYear.get(year) ?? []).some(isInPeriod)}>
                 <h2 class="trip-map-trip-list__year" id={`trip-map-trip-list-${year}`}>{year}</h2>
                 <ul>
@@ -1626,6 +1626,13 @@ const image = pageTrip ? `/trip/${pageTrip.id}/og.jpg` : await getPageCardPath(A
 
   .trip-map-trip-list__content {
     padding: 0 0.5rem calc(0.5rem + var(--sheet-hidden, 0px));
+  }
+
+  .trip-map-trip-list__empty {
+    margin: 0.75rem;
+    color: var(--color-tx-2);
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
   }
 
   .trip-map-trip-list__year {

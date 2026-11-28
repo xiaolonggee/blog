@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
-import { test } from 'vite-plus/test'
+import { test as run } from 'vite-plus/test'
 
 import { buildMergeSql } from '../src/import.ts'
-import { get, setUp, snapshot, token } from './setup.mjs'
+import { get, hasRecords, setUp, snapshot, token } from './setup.mjs'
+
+const test = hasRecords ? run : run.skip
 
 // A merge writes only the records it is given, over what the database has, and removes
 // nothing: what the scripts publish outside the API lands next to what the app wrote.

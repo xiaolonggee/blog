@@ -19,9 +19,12 @@ test(
   async () => {
     const mediaUrls = await collectMomentMediaUrls()
     const outputRoot = await mkdtemp(join(tmpdir(), 'hyoban-calendar-build-'))
+    const empty = mediaUrls.hidden.length === 0 && mediaUrls.visible.length === 0
 
-    assert.ok(mediaUrls.hidden.length > 0, 'Expected at least one hidden moment fixture.')
-    assert.ok(mediaUrls.visible.length > 0, 'Expected at least one visible moment fixture.')
+    if (!empty) {
+      assert.ok(mediaUrls.hidden.length > 0, 'Expected at least one hidden moment fixture.')
+      assert.ok(mediaUrls.visible.length > 0, 'Expected at least one visible moment fixture.')
+    }
 
     try {
       // This checks calendar HTML; leave out Moment and page share cards, which fetch
@@ -37,6 +40,23 @@ test(
       })
 
       const calendarHtml = await readCalendarHtml(outputRoot)
+
+      if (empty) {
+        assert.doesNotMatch(calendarHtml, /Redirecting from/)
+        assert.match(calendarHtml, /calendar-grid/)
+        const tripHtml = await readFile(join(outputRoot, 'trip', 'index.html'), 'utf8')
+        const mapHtml = await readFile(join(outputRoot, 'map', 'index.html'), 'utf8')
+        assert.match(tripHtml, /还没有旅程/)
+        assert.match(tripHtml, /记下来的旅程会列在这里。/)
+        assert.match(tripHtml, /正在加载地图…/)
+        assert.match(mapHtml, /正在加载地图…/)
+        assert.doesNotMatch(tripHtml, /正在加载 0 个地点/)
+        assert.doesNotMatch(mapHtml, /正在加载 0 个地点/)
+        assert.match(mapHtml, /data-trip-map-fallback[^>]*hidden/)
+        assert.match(tripHtml, /data-trip-map-fallback[^>]*hidden/)
+        return
+      }
+
       const leakedMedia = mediaUrls.hidden.filter((mediaUrl) => calendarHtml.includes(mediaUrl))
 
       assert.deepEqual(leakedMedia, [])

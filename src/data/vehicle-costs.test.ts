@@ -31,6 +31,11 @@ const charge = (startedAt: string, energyWh: number, minutes = 30): VehicleCharg
 test('the ledger starts at the first payment for the car', () => {
   const expenses = readVehicleExpenses()
 
+  if (expenses.length === 0) {
+    expect(expenses).toEqual([])
+    return
+  }
+
   expect(expenses[0]?.category).toBe('purchase')
   expect(expenses.every((expense) => expense.at >= expenses[0]!.at)).toBe(true)
 })

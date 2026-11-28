@@ -23,6 +23,19 @@ function revised(input, change) {
 }
 
 test('converts every existing record and reproduces the saved model without changing raw bytes', () => {
+  if (inputs.length === 0) {
+    assert.deepEqual(converted.validation.counts, {
+      captures: 0,
+      chargingSessions: 0,
+      cumulativeAssistance: 0,
+      days: 0,
+      monthlyAssistance: 0,
+      months: 0,
+    })
+    assert.equal(converted.files.size, 0)
+    return
+  }
+
   assert.deepEqual(converted.validation.counts, {
     captures: 2,
     months: 15,
@@ -40,6 +53,7 @@ test('converts every existing record and reproduces the saved model without chan
 })
 
 test('preserves mixed historical energy and missing splits instead of manufacturing zeroes', () => {
+  if (inputs.length === 0) return
   const legacy = month('2025-11').days.find((row) => row.date === '2025-11-06')
   assert.equal(legacy.energyWh, 24800)
   assert.equal(legacy.distanceMeters, 181000)
@@ -55,6 +69,7 @@ test('preserves mixed historical energy and missing splits instead of manufactur
 })
 
 test('current month retains actual chart dates and separate charging totals', () => {
+  if (inputs.length === 0) return
   const record = month('2026-10')
   assert.equal(record.report.distanceMeters, 3516000)
   assert.equal(record.report.energyWh, 593200)
@@ -78,6 +93,7 @@ test('current month retains actual chart dates and separate charging totals', ()
 })
 
 test('keeps duplicate charging rows with distinct evidence and does not append on reimport', () => {
+  if (inputs.length === 0) return
   const duplicate = month('2026-04').charging.sessions.filter(
     (row) => row.startedAt === '2026-04-12T08:36+08:00',
   )
@@ -90,6 +106,7 @@ test('keeps duplicate charging rows with distinct evidence and does not append o
 })
 
 test('latest report replaces only its own section, retaining older daily and charging sources', () => {
+  if (inputs.length === 0) return
   const next = revised(inputs[1], (raw) => {
     raw.captured_at = '2026-10-25T08:00:00+08:00'
     delete raw.trips.daily
@@ -108,6 +125,7 @@ test('latest report replaces only its own section, retaining older daily and cha
 })
 
 test('records original energy discrepancies without changing either side', () => {
+  if (inputs.length === 0) return
   const december = month('2025-12')
   assert.equal(december.report.energyWh, 212300)
   assert.equal(
@@ -124,6 +142,7 @@ test('records original energy discrepancies without changing either side', () =>
 })
 
 test('rejects changed raw bytes and detects parsed daily values that disagree with raw share arrays', () => {
+  if (inputs.length === 0) return
   assert.throws(
     () => convertZeekrCaptures([{ ...inputs[0], bytes: Buffer.from('{}') }]),
     /SHA-256 mismatch/,
@@ -138,6 +157,7 @@ test('rejects changed raw bytes and detects parsed daily values that disagree wi
 })
 
 test('requires tooltip evidence for clicked daily data', () => {
+  if (inputs.length === 0) return
   const bad = revised(inputs[1], (raw) => {
     raw.raw_screens = []
   })
@@ -148,6 +168,7 @@ test('requires tooltip evidence for clicked daily data', () => {
 })
 
 test('schemas reject invalid dates, duplicate dates and charging sessions outside the month', () => {
+  if (inputs.length === 0) return
   const record = structuredClone(month('2026-10'))
   record.days.push(record.days[0])
   assert.equal(vehicleMonthSchema.safeParse(record).success, false)
@@ -170,6 +191,10 @@ test('the expense ledger parses, oldest first, refunding no more than was paid',
   const raw = JSON.parse(readFileSync(new URL('expenses/zeekr-007gt.json', directory), 'utf8'))
   const { entries } = vehicleExpensesSchema.parse(raw)
   const fen = (yuan) => Math.round(yuan * 100)
+  if (entries.length === 0) {
+    assert.deepEqual(Object.keys(raw).sort(), ['deviceId', 'entries', 'source'])
+    return
+  }
   assert.equal(entries.length, 338)
   assert.ok(entries.every((entry, i) => i === 0 || entries[i - 1].at <= entry.at))
   for (const { amount, at, refunds = [] } of entries) {
