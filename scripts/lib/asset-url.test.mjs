@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'vite-plus/test'
 
-import { getCoverThumbnailUrl, getFrameSources, getResizedSources } from '../../src/asset-url.ts'
+import assetConfig from '../../src/data/asset-config.json' with { type: 'json' }
+import {
+  getCoverThumbnailUrl,
+  getFrameSources,
+  getResizedSources,
+  IMAGE_TRANSFORMS_VARIABLE,
+} from '../../src/asset-url.ts'
 
 // An original the API kept is resized by Cloudflare Images to the widths the pipeline
 // gives its own images, never wider than the original or 1920; a kept video's poster is
@@ -21,18 +27,36 @@ const original = (width, key = 'moments/2026/10/19-01-e2e-pier/e2e-pier.jpg') =>
 test('a large original comes in the three widths', () => {
   assert.deepEqual(getResizedSources(original(4032)), [
     {
-      src: 'https://image.hyoban.cc/cdn-cgi/image/width=480,format=auto,onerror=redirect/moments/2026/10/19-01-e2e-pier/e2e-pier.jpg',
+      src: `${assetConfig.origin}/cdn-cgi/image/width=480,format=auto,onerror=redirect/moments/2026/10/19-01-e2e-pier/e2e-pier.jpg`,
       width: 480,
     },
     {
-      src: 'https://image.hyoban.cc/cdn-cgi/image/width=960,format=auto,onerror=redirect/moments/2026/10/19-01-e2e-pier/e2e-pier.jpg',
+      src: `${assetConfig.origin}/cdn-cgi/image/width=960,format=auto,onerror=redirect/moments/2026/10/19-01-e2e-pier/e2e-pier.jpg`,
       width: 960,
     },
     {
-      src: 'https://image.hyoban.cc/cdn-cgi/image/width=1920,format=auto,onerror=redirect/moments/2026/10/19-01-e2e-pier/e2e-pier.jpg',
+      src: `${assetConfig.origin}/cdn-cgi/image/width=1920,format=auto,onerror=redirect/moments/2026/10/19-01-e2e-pier/e2e-pier.jpg`,
       width: 1920,
     },
   ])
+})
+
+test('without image transforms, a kept original is the stored file', () => {
+  const previous = process.env[IMAGE_TRANSFORMS_VARIABLE]
+  process.env[IMAGE_TRANSFORMS_VARIABLE] = '0'
+
+  try {
+    assert.deepEqual(getResizedSources(original(4032)), [
+      {
+        src: `${assetConfig.origin}/moments/2026/10/19-01-e2e-pier/e2e-pier.jpg`,
+        width: 4032,
+      },
+    ])
+    assert.deepEqual(getFrameSources('moments/2026/10/19-01-e2e-pier/e2e-pier-video.mp4', 1080), [])
+  } finally {
+    if (previous === undefined) delete process.env[IMAGE_TRANSFORMS_VARIABLE]
+    else process.env[IMAGE_TRANSFORMS_VARIABLE] = previous
+  }
 })
 
 test('a small original stops at its own width, and keys stay encoded', () => {
@@ -55,15 +79,15 @@ test('a small original stops at its own width, and keys stay encoded', () => {
 test('a kept video’s poster is its first frame at each width', () => {
   assert.deepEqual(getFrameSources('moments/2026/10/19-01-e2e-pier/e2e-pier-video.mp4', 1080), [
     {
-      src: 'https://image.hyoban.cc/cdn-cgi/media/mode=frame,time=0s,width=480,format=jpg/moments/2026/10/19-01-e2e-pier/e2e-pier-video.mp4',
+      src: `${assetConfig.origin}/cdn-cgi/media/mode=frame,time=0s,width=480,format=jpg/moments/2026/10/19-01-e2e-pier/e2e-pier-video.mp4`,
       width: 480,
     },
     {
-      src: 'https://image.hyoban.cc/cdn-cgi/media/mode=frame,time=0s,width=960,format=jpg/moments/2026/10/19-01-e2e-pier/e2e-pier-video.mp4',
+      src: `${assetConfig.origin}/cdn-cgi/media/mode=frame,time=0s,width=960,format=jpg/moments/2026/10/19-01-e2e-pier/e2e-pier-video.mp4`,
       width: 960,
     },
     {
-      src: 'https://image.hyoban.cc/cdn-cgi/media/mode=frame,time=0s,width=1080,format=jpg/moments/2026/10/19-01-e2e-pier/e2e-pier-video.mp4',
+      src: `${assetConfig.origin}/cdn-cgi/media/mode=frame,time=0s,width=1080,format=jpg/moments/2026/10/19-01-e2e-pier/e2e-pier-video.mp4`,
       width: 1080,
     },
   ])

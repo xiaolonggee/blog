@@ -49,9 +49,13 @@ test('keeps binary site media out of the repository', async () => {
     await Promise.all(
       roots.map(async (directory) => {
         try {
-          return (await readdir(directory, { recursive: true }))
-            .filter((file) => /\.(?:avif|gif|jpe?g|mov|mp4|png|webm|webp)$/i.test(file))
-            .map((file) => join(directory, file))
+          return (
+            (await readdir(directory, { recursive: true }))
+              .filter((file) => /\.(?:avif|gif|jpe?g|mov|mp4|png|webm|webp)$/i.test(file))
+              // The shell keeps the site avatar in public/; Moment media stays on R2.
+              .filter((file) => !/^avatar-|^favicon\.png$/i.test(String(file)))
+              .map((file) => join(directory, file))
+          )
         } catch (error) {
           if (error.code === 'ENOENT') return []
 
