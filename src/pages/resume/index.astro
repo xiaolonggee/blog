@@ -1,0 +1,299 @@
+---
+import SitePage from '@/components/SitePage.astro'
+import { SITE_TITLE } from '@/consts'
+import Layout from '@/layouts/Layout.astro'
+
+// A short public intro. The PDFs in public/resume/ are the full resumes; internal
+// tools and customer-specific work stay in those files.
+const description = '薛志龙，软件架构师。企业系统与行业 AI 应用落地。'
+const pdf = {
+  zh: '/resume/薛志龙-简历.pdf',
+  en: '/resume/Joey-Xue-Resume.pdf',
+}
+---
+
+<Layout title={`简历 | ${SITE_TITLE}`} shareTitle="简历" description={description}>
+  <SitePage>
+    <article class="resume">
+      <header class="resume__top">
+        <h1>
+          <span class="resume__zh">薛志龙</span>
+          <span class="resume__en" lang="en">Joey Xue</span>
+        </h1>
+        <fieldset class="resume__lang">
+          <legend class="sr-only">语言</legend>
+          <label>
+            <input id="resume-lang-zh" type="radio" name="resume-lang" checked />
+            中文
+          </label>
+          <label>
+            <input id="resume-lang-en" type="radio" name="resume-lang" />
+            English
+          </label>
+        </fieldset>
+      </header>
+
+      <div class="resume__zh" lang="zh-Hans">
+        <p class="resume__headline">软件架构师 · 企业系统与行业 AI 应用落地</p>
+        <p>
+          十年软件工程经验，专注企业级系统交付。近两年把大模型做成可维护的工具并落地，已在团队日常使用（约 60 人），并已交给客户成功部使用。此前在东软四年，参与国土住建、互联网保险、互联网经纪等业务系统；2020 年起在建筑行业多租户 SaaS 负责前端架构，交付同时覆盖 Java/Spring 服务端。2023 年起自学人工智能（论文与开源项目），2025 年 8 月取得工业和信息化部人工智能工程师（高级）证书。
+        </p>
+        <p>
+          <a class="resume__download" href={pdf.zh} download="薛志龙-简历.pdf">下载 PDF</a>
+        </p>
+
+        <section class="resume__section">
+          <h2>工作经历</h2>
+          <div class="resume__block">
+            <h3>沈阳慧筑云科技有限公司 · 前端架构师</h3>
+            <p class="resume__meta">2020.08 – 至今</p>
+            <p>
+              建筑行业多租户管理云，工作地在沈阳。以前端架构师任职，交付覆盖前端架构与 Java/Spring 服务端；近两年在约 12 人的团队中主导 AI 工程实践。
+            </p>
+          </div>
+          <div class="resume__block">
+            <h3>东软集团股份有限公司 · 前端开发</h3>
+            <p class="resume__meta">2016.03 – 2020.07</p>
+            <p>
+              企业级软件外包交付，面向外部客户项目。参与国土住建、互联网保险、互联网经纪等业务系统的页面实现，并负责浏览器兼容、移动端适配，以及客户现场部署与使用培训。
+            </p>
+          </div>
+        </section>
+
+        <section class="resume__section">
+          <h2>公开项目</h2>
+          <div class="resume__block">
+            <h3>ProtoFlow</h3>
+            <p class="resume__meta">2026 · TypeScript · 开源</p>
+            <p>
+              从 PRD 与设计文档生成 Vue 原型的 pnpm monorepo。架构说明梳理了 AI 代码生成的七类典型问题，例如类型与运行时校验、缺少结构化输出，以及 DSL 没有持久化与版本管理。
+            </p>
+            <p>
+              <a href="https://github.com/xiaolonggee/protoFlow" target="_blank" rel="noopener noreferrer">github.com/xiaolonggee/protoFlow</a>
+            </p>
+          </div>
+        </section>
+
+        <section class="resume__section">
+          <h2>教育背景</h2>
+          <div class="resume__block">
+            <h3>辽宁对外经贸学院 · 金融学 · 本科</h3>
+            <p class="resume__meta">2011.09 – 2015.07</p>
+          </div>
+          <div class="resume__block">
+            <h3>人工智能工程师（高级）</h3>
+            <p class="resume__meta">工业和信息化部岗位能力适应评测 · 2025.08</p>
+          </div>
+        </section>
+
+        <section class="resume__section">
+          <h2>联系</h2>
+          <p>沈阳 · <a href="tel:+8618802430610">18802430610</a> · <a href="mailto:745559787@qq.com">745559787@qq.com</a></p>
+        </section>
+      </div>
+
+      <div class="resume__en" lang="en">
+        <p class="resume__headline">Software Architect, Enterprise Systems &amp; Applied AI</p>
+        <p>
+          Ten years of enterprise software delivery. Over the last two years I have been turning large language models into tools that can be maintained: about 60 people use them day to day, and the Customer Success department already uses them as well. Four years at Neusoft covered client-facing systems in land-and-housing, internet insurance, and internet brokerage. Since 2020 I have been responsible for frontend architecture on a construction-industry multi-tenant SaaS, with Java and Spring services in the same delivery. I have studied AI on my own since 2023, from papers and open-source projects, and in August 2025 I received the MIIT AI Engineer (Advanced) certificate. I read English specifications, issues, and source without translation.
+        </p>
+        <p>
+          <a class="resume__download" href={pdf.en} download="Joey-Xue-Resume.pdf">Download PDF</a>
+        </p>
+
+        <section class="resume__section">
+          <h2>Experience</h2>
+          <div class="resume__block">
+            <h3>Frontend Architect · Shenyang Huizhuyun Technology Co., Ltd. (慧筑云)</h3>
+            <p class="resume__meta">Aug 2020 – Present</p>
+            <p>
+              A construction-industry multi-tenant management cloud in Shenyang. Hired as frontend architect, with delivery covering frontend architecture and Java/Spring services; for the past two years I have led AI engineering practice in a team of about 12.
+            </p>
+          </div>
+          <div class="resume__block">
+            <h3>Frontend Developer · Neusoft (东软集团)</h3>
+            <p class="resume__meta">Mar 2016 – Jul 2020</p>
+            <p>
+              Enterprise software delivery on external client projects. I turned designs and prototypes into H5 pages for land-and-housing, internet insurance, and internet brokerage systems, and handled browser and mobile compatibility, on-site deployment, and training for the customer's staff.
+            </p>
+          </div>
+        </section>
+
+        <section class="resume__section">
+          <h2>Projects</h2>
+          <div class="resume__block">
+            <h3>ProtoFlow</h3>
+            <p class="resume__meta">2026 · TypeScript · Open source</p>
+            <p>
+              A pnpm monorepo that turns PRDs and design documents into Vue prototypes. Its architecture notes catalogue seven typical failure modes of AI code generation, including missing types and runtime checks, unstructured model output, and no persistence or DSL versioning.
+            </p>
+            <p>
+              <a href="https://github.com/xiaolonggee/protoFlow" target="_blank" rel="noopener noreferrer">github.com/xiaolonggee/protoFlow</a>
+            </p>
+          </div>
+        </section>
+
+        <section class="resume__section">
+          <h2>Education</h2>
+          <div class="resume__block">
+            <h3>Liaoning University of International Business and Economics (辽宁对外经贸学院)</h3>
+            <p class="resume__meta">Bachelor of Economics in Finance · Sep 2011 – Jul 2015</p>
+          </div>
+          <div class="resume__block">
+            <h3>AI Engineer (Advanced)</h3>
+            <p class="resume__meta">MIIT Vocational Competency Assessment · Aug 2025</p>
+          </div>
+        </section>
+
+        <section class="resume__section">
+          <h2>Contact</h2>
+          <p>
+            Shenyang, Liaoning, China (UTC+8) · <a href="tel:+8618802430610">18802430610</a> · <a href="mailto:xue.zhl.learn@gmail.com">xue.zhl.learn@gmail.com</a>
+          </p>
+        </section>
+      </div>
+    </article>
+  </SitePage>
+</Layout>
+
+<style>
+  .resume__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+  }
+
+  .resume__top h1 {
+    font-weight: 500;
+  }
+
+  /* Same quiet pill as the header links. */
+  .resume__lang {
+    isolation: isolate;
+    display: flex;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--color-tx-2);
+
+    & label {
+      position: relative;
+      cursor: pointer;
+    }
+
+    & input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    & label::before {
+      content: '';
+      position: absolute;
+      inset: -0.25rem -0.5rem;
+      z-index: -1;
+      border-radius: 9999px;
+      background: var(--color-hover);
+      opacity: 0;
+      transition: opacity 150ms var(--ease);
+    }
+
+    & label:has(:checked) {
+      color: var(--color-tx);
+
+      &::before {
+        opacity: 1;
+      }
+    }
+
+    & label:has(:focus-visible) {
+      outline: 2px solid var(--color-tx);
+      outline-offset: 2px;
+      border-radius: 9999px;
+    }
+
+    @media (hover: hover) {
+      & label:hover {
+        color: var(--color-tx);
+
+        &::before {
+          opacity: 1;
+        }
+      }
+    }
+  }
+
+  .resume__en {
+    display: none;
+  }
+
+  .resume:has(#resume-lang-en:checked) .resume__zh {
+    display: none;
+  }
+
+  .resume:has(#resume-lang-en:checked) .resume__en {
+    display: revert;
+  }
+
+  .resume__headline {
+    margin-top: 0.75rem;
+  }
+
+  .resume__zh > p,
+  .resume__en > p {
+    margin-top: 1rem;
+  }
+
+  .resume__section {
+    margin-top: 2.5rem;
+
+    & h2,
+    & h3 {
+      font-weight: 500;
+    }
+
+    & h2 {
+      margin-bottom: 0.75rem;
+    }
+  }
+
+  .resume__block + .resume__block {
+    margin-top: 1.25rem;
+  }
+
+  .resume__block p,
+  .resume__section > p {
+    margin-top: 0.35rem;
+  }
+
+  .resume__meta {
+    color: var(--color-tx-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Light frame, the same treatment as code and images. */
+  .resume__download {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 0.25rem;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.625rem;
+    background: var(--color-inline);
+    color: var(--color-tx);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--color-tx-2);
+      text-decoration: none;
+    }
+  }
+</style>
