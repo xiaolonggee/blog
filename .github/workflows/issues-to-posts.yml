@@ -1,0 +1,107 @@
+name: Issues to posts
+
+# Publishes the repository owner's labeled Issues as Markdown posts.
+# Issue events are delivered from the default branch. This job never runs on
+# main, and the commit step pushes only to the branch it checked out. After a
+# generated post lands on deploy-cn, it dispatches Deploy CN. A GITHUB_TOKEN
+# push does not start that workflow by itself, and no other secret is used.
+
+on:
+  issues:
+    types: [opened, edited, deleted, transferred, closed, reopened, labeled, unlabeled]
+  issue_comment:
+    types: [created, edited, deleted]
+  workflow_dispatch:
+  push:
+    branches: [deploy-cn]
+    paths:
+      - .github/workflows/issues-to-posts.yml
+      - scripts/issues-to-posts.ts
+
+permissions:
+  actions: write
+  administration: write
+  contents: write
+
+concurrency:
+  group: issues-to-posts
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    if: >-
+      github.ref != 'refs/heads/main' &&
+      (
+        github.event_name == 'workflow_dispatch' ||
+        (
+          github.event_name == 'push' &&
+          github.ref == 'refs/heads/deploy-cn'
+        ) ||
+        (
+          (github.event_name == 'issues' || github.event_name == 'issue_comment') &&
+          github.ref == 'refs/heads/deploy-cn' &&
+          (
+            github.event.action == 'deleted' ||
+            github.event.action == 'transferred' ||
+            (
+              github.event.issue.pull_request == null &&
+              github.event.issue.user.login == github.repository_owner
+            )
+          )
+        )
+      )
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Sync labeled issues into posts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_REPOSITORY_OWNER: ${{ github.repository_owner }}
+          GITHUB_REF: ${{ github.ref }}
+        run: node scripts/issues-to-posts.ts
+
+      - name: Commit posts on this branch
+        id: commit
+        run: |
+          set -eu
+          branch="${GITHUB_REF#refs/heads/}"
+          if [ "$GITHUB_REF" != "refs/heads/$branch" ] || [ -z "$branch" ] || [ "$branch" = "main" ]; then
+            echo "Refusing to push generated posts from ${GITHUB_REF}"
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- src/content/posts README.md
+          unexpected="$(git diff --cached --name-only | grep -Ev '^(README\.md|src/content/posts/issue-[0-9]+\.md)$' || true)"
+          if [ -n "$unexpected" ]; then
+            echo "Refusing to commit files outside generated posts:"
+            printf '%s\n' "$unexpected"
+            exit 1
+          fi
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$branch" = "deploy-cn" ] && [ -n "$(git diff --cached --name-only -- src/content/posts)" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          git commit -m "sync posts from issues"
+          git push origin "HEAD:${branch}"
+
+      - name: Publish with Deploy CN
+        if: steps.commit.outputs.deploy == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-cn.yml --ref deploy-cn

@@ -32,7 +32,17 @@ for (const post of posts) {
       {
         postsByYear.map((group) => (
           <section class="post-year">
-            <h2>{reviewYears.has(group.year) ? <a href={`/${group.year}/`} aria-label={`${group.year} 年回顾`}>{group.year}</a> : group.year}</h2>
+            <h2>
+              {
+                reviewYears.has(group.year)
+                  ? <a href={`/${group.year}/`} aria-label={`${group.year} 年回顾`}>{group.year}</a>
+                  : <span>{group.year}</span>
+              }
+              <span class="post-year__count">
+                {group.posts.length}
+                <span class="sr-only"> 篇</span>
+              </span>
+            </h2>
             <ul>
               {group.posts.map((post) => (
                 <li>
@@ -58,7 +68,7 @@ for (const post of posts) {
     margin-top: 4rem;
   }
 
-  /* A year's posts, its number in a column on the left from 40rem that stays in view. */
+  /* A year's posts. The year and its count sit in a column on the left from 40rem and stay in view. */
   .post-year {
     display: grid;
     gap: 0.25rem 1.5rem;
@@ -68,15 +78,26 @@ for (const post of posts) {
     }
 
     & h2 {
+      display: flex;
+      gap: 0.75rem;
+      align-items: baseline;
       padding-block: 0.25rem;
       color: var(--color-tx-2);
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
 
       @media (width >= 40rem) {
         position: sticky;
         top: 1rem;
+        flex-direction: column;
+        gap: 0;
         align-self: start;
       }
+    }
+
+    & .post-year__count {
+      color: var(--color-tx-3);
+      font-weight: 400;
     }
 
     & ul {

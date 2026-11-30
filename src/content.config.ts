@@ -16,6 +16,10 @@ const posts = defineCollection({
     ogImage: z.url({ protocol: /^https?$/ }).optional(),
     ogDescription: description.optional(),
     pubDate: z.coerce.date(),
+    // Set by scripts/issues-to-posts.ts. Hand-written posts omit them.
+    issue: z.number().int().positive().optional(),
+    labels: z.array(z.string().trim().min(1)).optional(),
+    top: z.boolean().optional(),
   }),
 })
 

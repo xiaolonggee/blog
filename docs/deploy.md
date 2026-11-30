@@ -25,6 +25,12 @@ job deploys only when that ref is `deploy-cn`.
 A push to `deploy-cn` publishes https://blog.xiaolongge.online on the existing
 `joey-blog` Worker. The workflow is not invoked by the API's `DEPLOY_HOOK_URL`.
 
+`issues-to-posts.yml` commits generated posts with `GITHUB_TOKEN`. That push does
+not start other workflows, so when a post file on `deploy-cn` changed it
+dispatches this same Deploy CN workflow with `--ref deploy-cn`. The job still
+deploys only that ref. Writing an issue does not deploy `main`. See
+[writing.md](writing.md).
+
 The custom domain `hyoban.cc` and the image origin `image.hyoban.cc` (the R2 bucket)
 are on the same zone, which needs **Images transformations** enabled: the site asks it
 for resized photos and video posters ([assets.md](assets.md)).
@@ -61,12 +67,13 @@ dashboard; they stream with `npx wrangler tail hyoban-cc-api`.
 
 ## GitHub Actions
 
-| Workflow          | When                        | Does                                                                                                 |
-| ----------------- | --------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `verify.yml`      | push to `main`, PRs, weekly | `pnpm test`, `pnpm check`, Moment audits, `pnpm build`; the Android app's unit tests and debug build |
-| `data-backup.yml` | every six hours, by hand    | the API's export into `data/`, committed to `main` when it changed                                   |
-| `r2-backup.yml`   | push to `main`, by hand     | a snapshot of the R2 bucket, in Git LFS on the `r2-backup` branch                                    |
-| `deploy-cn.yml`   | push to `deploy-cn`, by hand | build the site and deploy the `joey-blog` Worker; any other ref is skipped                          |
+| Workflow              | When                                                            | Does                                                                                                                                 |
+| --------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `verify.yml`          | push to `main`, PRs, weekly                                     | `pnpm test`, `pnpm check`, Moment audits, `pnpm build`; the Android app's unit tests and debug build                                 |
+| `data-backup.yml`     | every six hours, by hand                                        | the API's export into `data/`, committed to `main` when it changed                                                                   |
+| `r2-backup.yml`       | push to `main`, by hand                                         | a snapshot of the R2 bucket, in Git LFS on the `r2-backup` branch                                                                    |
+| `deploy-cn.yml`       | push to `deploy-cn`, by hand                                    | build the site and deploy the `joey-blog` Worker; any other ref is skipped                                                           |
+| `issues-to-posts.yml` | the owner's issues, comments, and workflow edits on `deploy-cn` | write labeled issues into `src/content/posts/` on the checked-out branch, then dispatch Deploy CN when a post on `deploy-cn` changed |
 
 `verify.yml` audits every Moment on a push, only the changed Moments' alt text on a
 PR, and on its weekly run also checks every referenced R2 object (`moments:audit
