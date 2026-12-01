@@ -124,13 +124,18 @@ export function resolvePublishBranch(ref: string): PublishDecision {
   return { ok: true, branch }
 }
 
-// Issues stay disabled, or the default branch stays on main, until this patch
-// is applied. The only branch this will select is deploy-cn.
-export function repoSettingsPatch(repo: RepoSettings) {
-  const patch: { has_issues?: true; default_branch?: typeof PUBLISH_BRANCH } = {}
-  if (!repo.has_issues) patch.has_issues = true
-  if (repo.default_branch !== PUBLISH_BRANCH) patch.default_branch = PUBLISH_BRANCH
-  return patch
+// GITHUB_TOKEN cannot change these. Joey sets them once in the repository settings.
+export function manualWritingSettings(repo: RepoSettings) {
+  const steps: string[] = []
+  if (!repo.has_issues) {
+    steps.push('Settings → General → Features: turn Issues on.')
+  }
+  if (repo.default_branch !== PUBLISH_BRANCH) {
+    steps.push(
+      `Settings → General: set the default branch to ${PUBLISH_BRANCH}. It is ${repo.default_branch}, and issue workflows run from the default branch.`,
+    )
+  }
+  return steps
 }
 
 export function excerpt(body: string | null) {
@@ -392,17 +397,9 @@ async function main() {
     return
   }
 
-  if (process.env.GITHUB_ACTIONS === 'true' && ref === `refs/heads/${PUBLISH_BRANCH}`) {
-    try {
-      await ensureWritingSetup(token, repository)
-    } catch (error) {
-      console.error(error instanceof Error ? error.message : error)
-      console.error(
-        'Enable Issues in the repository settings, create the labels 一些记录, 一些思考, 技术文章 and Top, and set the default branch to deploy-cn. Issue workflows run from the default branch and must not run from main.',
-      )
-      process.exitCode = 1
-      return
-    }
+  if (process.env.GITHUB_ACTIONS === 'true') {
+    const ready = await ensureWritingLabels(token, repository)
+    if (!ready) return
   }
 
   const issues = await listIssues(token, repository)
@@ -420,14 +417,24 @@ async function main() {
   console.log(`published ${plan.writes.size} issue post(s); removed ${plan.deletes.length}`)
 }
 
-async function ensureWritingSetup(token: string, repository: string) {
+// Creates the writing labels. Returns false when Issues are still off, without
+// failing the job: GITHUB_TOKEN cannot turn Issues on or move the default branch.
+async function ensureWritingLabels(token: string, repository: string) {
   const settings = asRepo(await github(token, `/repos/${repository}`))
-  const patch = repoSettingsPatch(settings)
-  if (Object.keys(patch).length > 0) {
-    await github(token, `/repos/${repository}`, { method: 'PATCH', body: patch })
-    console.log(`Updated repository settings: ${JSON.stringify(patch)}`)
+  const steps = manualWritingSettings(settings)
+  for (const step of steps) console.error(step)
+  try {
+    for (const label of LABEL_DEFINITIONS) await ensureLabel(token, repository, label)
+  } catch (error) {
+    if (settings.has_issues) throw error
+    console.error(error instanceof Error ? error.message : error)
+    console.error('Writing labels were not created because Issues are off.')
   }
-  for (const label of LABEL_DEFINITIONS) await ensureLabel(token, repository, label)
+  if (!settings.has_issues) {
+    console.error('Issues are off, so posts were left unchanged.')
+    return false
+  }
+  return true
 }
 
 async function ensureLabel(token: string, repository: string, label: LabelDefinition) {

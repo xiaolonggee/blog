@@ -10,8 +10,8 @@ import {
   planSync,
   renderIssuePost,
   renderPostsIndex,
+  manualWritingSettings,
   replacePostsIndex,
-  repoSettingsPatch,
   resolvePublishBranch,
   type CommentLike,
   type IssueLike,
@@ -203,18 +203,12 @@ describe('publish target', () => {
     expect(resolvePublishBranch('').ok).toBe(false)
   })
 
-  test('only turns issues on and only points the default branch at deploy-cn', () => {
-    expect(repoSettingsPatch({ has_issues: false, default_branch: 'main' })).toEqual({
-      has_issues: true,
-      default_branch: 'deploy-cn',
-    })
-    expect(repoSettingsPatch({ has_issues: true, default_branch: 'deploy-cn' })).toEqual({})
-    expect(repoSettingsPatch({ has_issues: true, default_branch: 'main' })).toEqual({
-      default_branch: 'deploy-cn',
-    })
-    const patch = repoSettingsPatch({ has_issues: false, default_branch: 'feature' })
-    expect(patch.default_branch).toBe('deploy-cn')
-    expect(patch.has_issues).toBe(true)
+  test('names the settings GITHUB_TOKEN cannot change', () => {
+    expect(manualWritingSettings({ has_issues: true, default_branch: 'deploy-cn' })).toEqual([])
+    const steps = manualWritingSettings({ has_issues: false, default_branch: 'main' })
+    expect(steps.join('\n')).toContain('turn Issues on')
+    expect(steps.join('\n')).toContain('deploy-cn')
+    expect(steps.join('\n')).not.toContain('administration')
   })
 })
 
@@ -233,8 +227,13 @@ describe('writing docs and workflow', () => {
     expect(workflow).toContain("github.ref != 'refs/heads/main'")
     expect(workflow).toContain('github.event.issue.user.login == github.repository_owner')
     expect(workflow).toContain('github.event.issue.pull_request == null')
+    expect(doc).toContain('Settings → General')
+    expect(doc).not.toContain('administration')
     expect(workflow).toContain('[ "$branch" = "main" ]')
-    expect(workflow).toContain('administration: write')
+    expect(workflow).toContain('actions: write')
+    expect(workflow).toContain('contents: write')
+    expect(workflow).toContain('issues: write')
+    expect(workflow).not.toContain('administration')
     expect(workflow).toContain('github.token')
     expect(workflow).not.toContain('secrets.')
     expect(workflow).toContain('deploy-cn.yml --ref deploy-cn')

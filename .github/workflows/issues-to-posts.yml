@@ -1,9 +1,10 @@
 name: Issues to posts
 
 # Publishes the repository owner's labeled Issues as Markdown posts.
-# Issue events are delivered from the default branch. This job never runs on
-# main, and the commit step pushes only to the branch it checked out. After a
-# generated post lands on deploy-cn, it dispatches Deploy CN. A GITHUB_TOKEN
+# Issue events are delivered from the default branch. Joey turns Issues on and
+# sets that branch to deploy-cn in the repository settings. This job never runs
+# on main, and the commit step pushes only to the branch it checked out. After
+# a generated post lands on deploy-cn, it dispatches Deploy CN. A GITHUB_TOKEN
 # push does not start that workflow by itself, and no other secret is used.
 
 on:
@@ -20,8 +21,8 @@ on:
 
 permissions:
   actions: write
-  administration: write
   contents: write
+  issues: write
 
 concurrency:
   group: issues-to-posts
