@@ -51,15 +51,15 @@ even when starting from the repository root.
 
 ## Workspace
 
-| Area                | Source and reference                                                                                                                           |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Website             | Astro and plain CSS in `src/`; [DESIGN.md](DESIGN.md) defines its visual language.                                                             |
-| Map and trip player | `packages/trip-map` (`@hyoban/trip-map`); its [README](packages/trip-map/README.md) describes the markup and data contract.                    |
-| Drawers             | `packages/drawer` (`@hyoban/drawer`), a plain DOM port of Base UI's Drawer with shadcn/ui CSS; used by the calendar and bundled into trip-map. |
-| Shared data model   | Plain Zod schemas in `packages/data-spec`, used by the site, scripts and API; `vp run data:schema` generates `data/schema`.                    |
-| API                 | Cloudflare Worker with D1 and R2 in `apps/api`; see its [README](apps/api/README.md) for endpoints and local setup.                            |
-| Android             | Kotlin, Compose and Gradle in `apps/android`; read its [AGENTS.md](apps/android/AGENTS.md) and [README](apps/android/README.md).               |
-| Data and media      | `data/`, `scripts/`, [docs/data.md](docs/data.md) and [docs/assets.md](docs/assets.md).                                                        |
+| Area                | Source and reference                                                                                                                                 |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Website             | Astro and plain CSS in `src/`; [DESIGN.md](DESIGN.md) defines its visual language.                                                                   |
+| Map and trip player | `packages/trip-map` (`@hyoban/trip-map`); its [README](packages/trip-map/README.md) describes the markup and data contract.                          |
+| Drawers             | `packages/drawer` (`@hyoban/drawer`), a plain DOM port of Base UI's Drawer with shadcn/ui CSS; used by the calendar and bundled into trip-map.       |
+| Shared data model   | Plain Zod schemas in `packages/data-spec`, used by the site, scripts and API; `vp run data:schema` generates `data/schema`.                          |
+| API                 | Cloudflare Worker with D1 and R2 in `apps/api`; see its [README](apps/api/README.md) for endpoints and local setup.                                  |
+| Android             | Kotlin, Compose and Gradle in `apps/android`; read its [AGENTS.md](apps/android/AGENTS.md) and [README](apps/android/README.md).                     |
+| Data and media      | `data/`, `scripts/`, [docs/data.md](docs/data.md) and [docs/assets.md](docs/assets.md).                                                              |
 | Deployment          | On `deploy-cn`, GitHub Actions deploys the `joey-blog` site Worker. The API still uses Workers Builds from `main`. [docs/deploy.md](docs/deploy.md). |
 
 ## Data shared by Web and App
@@ -91,6 +91,12 @@ Read `DESIGN.md` before changing UI. Use Astro components, scoped plain CSS and 
 existing tokens in `src/styles/index.css`; preserve the site's text-first design,
 system dark mode and reduced-motion behavior. Android follows its own Material 3
 rules in its guide. Shared working agreements apply equally to both platforms.
+
+On `deploy-cn`, new posts are the owner's GitHub Issues. The workflow publishes an
+issue only when its author is the repository owner and it has a writing label
+(`一些记录`, `一些思考`, or `技术文章`), writes `src/content/posts/issue-<number>.md`,
+and refuses `main`. Hand-written posts stay in the yearly counts. See
+[docs/writing.md](docs/writing.md). Do not merge `main` into `deploy-cn`.
 
 Use `vp run dev` for the Astro site and `vp run build` for its production build.
 The `dev`, `build` and `check` scripts differ from Vite+'s built-in commands.

@@ -13,7 +13,7 @@ a public resume at `/resume/`, and the pieces around it that record and serve th
 ├─ packages/data-spec/  the Zod schemas every side shares (@hyoban/data-spec)
 ├─ packages/trip-map/   the map page and trip player (@hyoban/trip-map)
 ├─ scripts/             data, asset and media scripts, run as `vp run <name>`
-└─ docs/                data.md, assets.md and deploy.md
+└─ docs/                data.md, assets.md, deploy.md and writing.md
 ```
 
 ## How it fits together
@@ -71,6 +71,23 @@ Everything runs on Cloudflare and deploys from `main`: Workers Builds builds the
 every push and whenever the API takes a write it shows, and deploys the API when its
 inputs change; GitHub Actions back up the data and the R2 bucket. The settings, secrets
 and recovery steps are in [docs/deploy.md](docs/deploy.md).
+
+## Writing
+
+Open a GitHub Issue as the repository owner, add one writing label (`一些记录`,
+`一些思考`, or `技术文章`), and the Action commits it to `deploy-cn` as a post.
+`Top` pins a post that already has a writing label. Other people's issues,
+unlabeled issues, and pull requests stay off the blog. The steps are in
+[docs/writing.md](docs/writing.md). Posts already in `src/content/posts/` stay,
+and the home page counts them with the generated ones.
+
+<!-- posts:start -->
+
+### 2026（1）
+
+- [上下文将满：Agent 设计、抱抱与带娃规划](https://blog.xiaolongge.online/2026-11-02/) — 2026-11-02
+
+<!-- posts:end -->
 
 ## Thanks
 
