@@ -26,9 +26,12 @@
 - 这篇改动还在评审时，如果在 PR 分支上手动运行，生成的文件留在那个分支，不会推到 `deploy-cn`，也不会部署。
 - `main` 直接拒绝。workflow 不会在 `main` 上运行，也不会把文章提交到 `main`。不要把 `main` 合并进 `deploy-cn`。`main` 里仍是 Hyoban 的记录。
 
-GitHub 只从默认分支读取由 Issue 触发的 workflow。这个 Action 在 `deploy-cn` 上跑起来时，会用 `GITHUB_TOKEN` 做三件事：打开 Issues、补上下面的标签、把默认分支设为 `deploy-cn`。这样之后写 Issue 才会走到这条 workflow，而不会从 `main` 读 workflow。除了 `GITHUB_TOKEN`，不用别的密钥。
+GitHub 只从默认分支读取由 Issue 触发的 workflow。下面两步在仓库 Settings 里做一次。`GITHUB_TOKEN` 改不了它们，workflow 也不会因为改不了而失败：
 
-如果仓库不允许 Actions 申请 `administration` 权限，这三件事会失败，Actions 日志里会写下一步。那时需要自己到仓库 Settings 里打开 Issues，把默认分支改成 `deploy-cn`，并建好标签。Workflow permissions 需要允许读写，否则无法把文章提交回去。
+1. Settings → General → Features，打开 Issues。
+2. Settings → General，把默认分支改成 `deploy-cn`。之后写 Issue 才会跑到这条 workflow，而不会从 `main` 读。不要把 `main` 合并进来。
+
+Issues 打开之后，这条 workflow 用 `GITHUB_TOKEN` 补上 `一些记录`、`一些思考`、`技术文章` 和 `Top`。除了 `GITHUB_TOKEN`，不用别的密钥。Workflow permissions 需要允许读写，否则无法把文章提交回去。
 
 ## 标签
 
